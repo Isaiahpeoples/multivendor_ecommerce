@@ -7,6 +7,11 @@ import Image from "next/image";
 import Link from "next/link";
 import MainSwiper from "../shared/swiper";
 import Countdown from "../shared/countdown";
+
+function getDealEndDate() {
+  return "2027-10-31T23:59:00";
+}
+
 export default function AnimatedDeals({
   products,
 }: {
@@ -55,7 +60,7 @@ export default function AnimatedDeals({
         </span>
       </Link>
       <div className="absolute top-[82%] left-1/2 -translate-x-1/2 flex justify-center items-center">
-        <Countdown targetDate="2025-04-12T19:15:00.769Z" home_style />
+        <Countdown targetDate={getDealEndDate()} home_style />
       </div>
       <div className="gap-[5px] w-[300px] min-[1100px]:w-[400px] min-[1400px]:w-[510px] absolute top-[3%] left-1/2 -translate-x-1/2">
         <MainSwiper

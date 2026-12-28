@@ -123,9 +123,6 @@ export const getStoreCoupons = async (storeUrl: string) => {
 };
 
 export const getAvailableCoupons = async () => {
-  const user = await currentUser();
-  if (!user) throw new Error("Unauthenticated.");
-
   const coupons = await db.coupon.findMany({
     where: {
       store: { status: "ACTIVE" },

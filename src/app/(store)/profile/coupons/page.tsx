@@ -13,7 +13,7 @@ export default async function ProfileCouponsPage() {
     <div className="bg-white py-4 px-6">
       <h1 className="text-lg mb-3 font-bold">Coupons</h1>
       <p className="text-main-secondary mb-4">
-        Copy a code and apply it in your cart. Each coupon only discounts items
+        Copy a code and apply it at checkout. Each coupon only discounts items
         from the store that issued it.
       </p>
       {coupons.length === 0 ? (
@@ -42,11 +42,11 @@ export default async function ProfileCouponsPage() {
                   </Link>
                 </div>
                 <div className="text-xs text-main-secondary mt-1">
-                  Valid {coupon.startDate} to {coupon.endDate}
+                  Valid through {coupon.endDate.replace("T", " ")}
                 </div>
               </div>
               <Link
-                href="/cart"
+                href="/checkout"
                 className="text-sm text-orange-background underline"
               >
                 Apply in cart

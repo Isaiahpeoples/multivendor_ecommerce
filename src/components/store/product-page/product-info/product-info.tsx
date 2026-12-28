@@ -121,7 +121,7 @@ const ProductInfo: FC<Props> = ({
           handleChange={handleChange}
           weight={variant.weight}
         />
-        {isSale && saleEndDate && (
+        {isSale && saleEndDate && new Date(saleEndDate).getTime() > Date.now() && (
           <div className="mt-4 pb-2">
             <Countdown targetDate={saleEndDate} />
           </div>

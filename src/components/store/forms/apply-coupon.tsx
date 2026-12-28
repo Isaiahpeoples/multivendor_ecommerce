@@ -14,6 +14,7 @@ import { z } from "zod";
 import { Button } from "../ui/button";
 import toast from "react-hot-toast";
 import { applyCoupon } from "@/queries/coupon";
+import Link from "next/link";
 
 export default function ApplyCouponForm({
   cartId,
@@ -84,6 +85,12 @@ export default function ApplyCouponForm({
                 {errors.coupon.message}
               </FormMessage>
             )}
+            <p className="text-xs text-main-secondary mt-2">
+              Try FLASH20, SAVE15, or GOSHOP10.{" "}
+              <Link href="/coupons" className="text-orange-background underline">
+                View all coupons
+              </Link>
+            </p>
           </div>
         </form>
       </Form>

@@ -744,14 +744,29 @@ export const getProducts = async (
 
   // Apply Offer filter (using offer URL)
   if (filters.offer) {
-    const offer = await db.offerTag.findUnique({
-      where: {
-        url: filters.offer,
-      },
-      select: { id: true },
-    });
-    if (offer) {
-      wherClause.AND.push({ offerTagId: offer.id });
+    const timedOfferUrls = [
+      "flash-deals",
+      "limited-time-offer",
+      "last-chance-buys",
+    ];
+    if (timedOfferUrls.includes(filters.offer)) {
+      wherClause.AND.push({
+        variants: {
+          some: {
+            isSale: true,
+          },
+        },
+      });
+    } else {
+      const offer = await db.offerTag.findUnique({
+        where: {
+          url: filters.offer,
+        },
+        select: { id: true },
+      });
+      if (offer) {
+        wherClause.AND.push({ offerTagId: offer.id });
+      }
     }
   }
 

@@ -95,4 +95,8 @@ const footer_links = [
     title: "Product Support",
     link: "/faq",
   },
+  {
+    title: "Coupons",
+    link: "/coupons",
+  },
 ];

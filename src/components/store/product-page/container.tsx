@@ -215,10 +215,10 @@ const ProductPageContainer: FC<Props> = ({
               setVariant={setVariant}
               quantity={productToBeAddedToCart.quantity}
             />
-            <ProductInfoExtras keywords={variant.keywords} />
             <ProductDescription
               text={[productData.description, variant.variantDescription || ""]}
             />
+            <ProductInfoExtras keywords={variant.keywords} />
           </div>
         </div>
       </div>

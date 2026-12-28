@@ -35,7 +35,7 @@ const StoreProducts: FC<Props> = ({ storeUrl, count, storeName }) => {
       {/* Title */}
       <div className="h-12">
         <h2 className="text-main-primary text-2xl font-bold">
-          Recommended from Global Goods Marketplace
+          Recommended from {storeName}
           <ChevronRight className="w-3 inline-block" />
         </h2>
       </div>

@@ -3,7 +3,6 @@ import StoreCard from "@/components/store/cards/store-card";
 import CategoriesHeader from "@/components/store/layout/categories-header/categories-header";
 import Header from "@/components/store/layout/header/header";
 import ProductPageContainer from "@/components/store/product-page/container";
-import ProductDescription from "@/components/store/product-page/product-description";
 import ProductQuestions from "@/components/store/product-page/product-questions";
 import ProductSpecs from "@/components/store/product-page/product-specs";
 import RelatedProducts from "@/components/store/product-page/related-product";
@@ -90,7 +89,7 @@ export default async function ProductPage({
     <div>
       <Header />
       <CategoriesHeader />
-      <div className="p-4 2xl:px-28 overflow-x-hidden mx-auto">
+      <div className="p-4 2xl:px-28 overflow-x-clip mx-auto">
         <ProductPageContainer
           productData={data}
           variantSlug={searchParams.variant}
@@ -113,13 +112,6 @@ export default async function ProductPage({
             variantsInfo={data.variants}
             numReviews={data._count.reviews}
           />
-          <>
-            <Separator className="mt-6" />
-            {/* Product description */}
-            <ProductDescription
-              text={[data.description, variant?.variantDescription || ""]}
-            />
-          </>
           <Separator className="mt-6" />
           {(specs.product || specs.variant) && <ProductSpecs specs={specs} />}
           <Separator className="mt-6" />

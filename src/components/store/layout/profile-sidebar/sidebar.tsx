@@ -88,6 +88,14 @@ const menu = [
     link: "/profile/wishlist/1",
   },
   {
+    title: "Coupons",
+    link: "/profile/coupons",
+  },
+  {
+    title: "Shopping credit",
+    link: "/profile/credit",
+  },
+  {
     title: "Following",
     link: "/profile/following/1",
   },

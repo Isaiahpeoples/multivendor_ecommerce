@@ -24,7 +24,7 @@ export default function ProductSwiper({
   // Queries
 
   return (
-    <div className="relative w-full lg:w-[280px] xl:w-[360px] lg:max-w-[30vw]">
+    <div className="relative w-full lg:w-[320px] xl:w-[400px] lg:max-w-[34vw]">
       <div className="relative w-full flex flex-col-reverse lg:flex-row gap-2">
         {/* Thumbnails */}
         <div className="flex flex-wrap lg:flex-col gap-3">

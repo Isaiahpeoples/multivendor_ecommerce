@@ -9,10 +9,10 @@ export default function ProductDescription({
   const sanitizedDescription1 = DOMPurify.sanitize(text[0]);
   const sanitizedDescription2 = DOMPurify.sanitize(text[1]);
   return (
-    <div className="pt-6">
+    <div className="pt-3">
       {/* Title */}
-      <div className="h-12">
-        <h2 className="text-main-primary text-2xl font-bold">Description</h2>
+      <div className="mb-2">
+        <h2 className="text-main-primary text-xl font-bold">Description</h2>
       </div>
       {/* Display both descriptions */}
       <div dangerouslySetInnerHTML={{ __html: sanitizedDescription1 }} />

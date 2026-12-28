@@ -122,6 +122,34 @@ export const getStoreCoupons = async (storeUrl: string) => {
   }
 };
 
+export const getAvailableCoupons = async () => {
+  const user = await currentUser();
+  if (!user) throw new Error("Unauthenticated.");
+
+  const coupons = await db.coupon.findMany({
+    where: {
+      store: { status: "ACTIVE" },
+    },
+    include: {
+      store: {
+        select: {
+          name: true,
+          url: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const now = Date.now();
+  return coupons.filter((coupon) => {
+    const start = Date.parse(coupon.startDate);
+    const end = Date.parse(coupon.endDate);
+    if (Number.isNaN(start) || Number.isNaN(end)) return true;
+    return start <= now && now <= end;
+  });
+};
+
 // Function: getCoupon
 // Description: Retrieves a specific coupon from the database.
 // Access Level: Public

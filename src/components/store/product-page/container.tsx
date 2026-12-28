@@ -14,6 +14,7 @@ import { useCartStore } from "@/cart-store/useCartStore";
 import useFromStore from "@/hooks/useFromStore";
 import { setCookie } from "cookies-next";
 import ProductPageActions from "./actions";
+import ProductDescription from "./product-description";
 
 interface Props {
   productData: ProductDataType;
@@ -191,50 +192,18 @@ const ProductPageContainer: FC<Props> = ({
     path: "/",
   });
 
-  const [isFixed, setIsFixed] = useState(false);
-  const [offsetLeft, setOffsetLeft] = useState(0); // Holds the calculated left offset
-
-  const handleScroll = () => {
-    const childrenElement = document.getElementById("children-container");
-    if (childrenElement) {
-      const rect = childrenElement.getBoundingClientRect();
-      // Adjust the offset when the scroll position changes
-      if (window.scrollY > 600) {
-        setIsFixed(true);
-        setOffsetLeft(rect.right); // Set the offset based on the children container's position
-      } else {
-        setIsFixed(false);
-      }
-    }
-  };
-
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    // Recalculate the position when the window is resized (including zooming)
-    window.addEventListener("resize", handleScroll);
-
-    // Initial calculation
-    handleScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
-  }, []);
-
   return (
-    <div className="relative">
-      <div className="w-full lg:flex lg:gap-6 lg:items-start">
-        <div className="w-full lg:w-auto lg:shrink-0">
-          <ProductSwiper
-            images={variant.images}
-            activeImage={activeImage || images[0]}
-            setActiveImage={setActiveImage}
-          />
-        </div>
-        <div className="w-full mt-4 lg:mt-0 flex-1 min-w-0">
-          <div className="flex flex-col gap-4 lg:flex-row">
-            {/* Product main info */}
+    <div className="grid gap-3 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_310px] xl:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        <div className="w-full grid gap-3 lg:gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start">
+          <div className="w-full lg:w-auto lg:shrink-0">
+            <ProductSwiper
+              images={variant.images}
+              activeImage={activeImage || images[0]}
+              setActiveImage={setActiveImage}
+            />
+          </div>
+          <div className="w-full min-w-0">
             <ProductInfo
               productData={productData}
               variant={variant}
@@ -246,43 +215,32 @@ const ProductPageContainer: FC<Props> = ({
               setVariant={setVariant}
               quantity={productToBeAddedToCart.quantity}
             />
-            {/* Shipping details - buy actions buttons */}
-            <div
-              className={`w-full lg:w-[310px] xl:w-[360px] lg:shrink-0 ${
-                isFixed
-                  ? `lg:fixed lg:top-2 transition-all duration-300 transform` // Removed hardcoded `left` value
-                  : "relative"
-              } z-20`}
-              style={{
-                left: isFixed ? `${offsetLeft + 20}px` : "auto", // Dynamically adjust position
-                transform: isFixed ? "translateY(0)" : "translateY(-10px)", // Example of a slight vertical translation when it becomes sticky
-              }}
-            >
-              <ProductPageActions
-                freeShipping={productData.freeShipping}
-                shippingFeeMethod={productData.shippingFeeMethod}
-                store={productData.store}
-                userCountry={userCountry}
-                weight={variant.weight}
-                freeShippingForAllCountries={
-                  productData.freeShippingForAllCountries
-                }
-                productToBeAddedToCart={productToBeAddedToCart}
-                isProductValid={isProductValid}
-                handleChange={handleChange}
-                maxQty={maxQty}
-                sizeId={sizeId}
-                sizes={sizes}
-              />
-            </div>
+            <ProductInfoExtras keywords={variant.keywords} />
+            <ProductDescription
+              text={[productData.description, variant.variantDescription || ""]}
+            />
           </div>
-          <ProductInfoExtras keywords={variant.keywords} />
         </div>
       </div>
-      <div
-        id="children-container"
-        className="w-full mt-6 pb-16"
-      >
+      <div className="w-full lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4 lg:self-start z-20 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+        <ProductPageActions
+          freeShipping={productData.freeShipping}
+          shippingFeeMethod={productData.shippingFeeMethod}
+          store={productData.store}
+          userCountry={userCountry}
+          weight={variant.weight}
+          freeShippingForAllCountries={
+            productData.freeShippingForAllCountries
+          }
+          productToBeAddedToCart={productToBeAddedToCart}
+          isProductValid={isProductValid}
+          handleChange={handleChange}
+          maxQty={maxQty}
+          sizeId={sizeId}
+          sizes={sizes}
+        />
+      </div>
+      <div className="w-full min-w-0 mt-2 pb-16 lg:col-start-1 lg:row-start-2">
         {children}
       </div>
     </div>

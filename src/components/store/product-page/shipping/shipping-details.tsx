@@ -46,8 +46,6 @@ const ShippingDetails: FC<Props> = ({
         break;
     }
   }, [quantity, shippingDetails]);
-  console.log("qty", quantity);
-
   const {
     deliveryTimeMax = 0,
     deliveryTimeMin = 0,
@@ -79,7 +77,7 @@ const ShippingDetails: FC<Props> = ({
                 </span>
               </span>
             ) : (
-              <span className="text-sm font-bold flex items-center">
+              <span className="text-sm font-bold flex flex-wrap items-center">
                 <span>Shipping to {countryName}</span>
                 <span className="flex items-center">
                   &nbsp;for $&nbsp;

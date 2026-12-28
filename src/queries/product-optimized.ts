@@ -18,7 +18,6 @@ import { use } from "react";
  * @returns An object containing product name, slug, rating, and variants.
  */
 export const retrieveProductDetailsOptimized = async (productSlug: string) => {
-  console.log("productSlug", productSlug);
   // Fetch the product details from the database
   const product = await db.product.findUnique({
     where: { slug: productSlug },
@@ -369,7 +368,7 @@ export const getRelatedProducts = async (
     // Extract variant images for the product
     const variantImages: VariantImageType[] = filteredVariants.map(
       (variant) => ({
-        url: `/product/${product.slug}/${variant.slug}`,
+        url: `/product/${product.slug}?variant=${variant.slug}`,
         image: variant.variantImage
           ? variant.variantImage
           : variant.images[0].url,

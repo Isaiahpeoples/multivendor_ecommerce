@@ -9,14 +9,22 @@ import Header from "@/components/store/layout/header/header";
 import SuperDealsImg from "@/public/assets/images/ads/super-deals.avif";
 import MainSwiper from "@/components/store/shared/swiper";
 import { SimpleProduct } from "@/lib/types";
-import { getHomeDataDynamic, getHomeFeaturedCategories } from "@/queries/home";
+import { getHomeDataDynamic } from "@/queries/home";
 import { getProducts } from "@/queries/product";
 import Image from "next/image";
+import Link from "next/link";
 import FeaturedCategories from "@/components/store/home/featured-categories";
 import ProductCard from "@/components/store/cards/product/product-card";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { absolute: "GoShop" },
+  description:
+    "Shop fashion, electronics, home goods, and more from independent sellers on GoShop.",
+};
 
 export default async function HomePage() {
-  const productsData = await getProducts({}, "", 1, 100);
+  const productsData = await getProducts({}, "", 1, 24);
   const { products } = productsData;
 
   const {
@@ -37,7 +45,7 @@ export default async function HomePage() {
       <CategoriesHeader />
       <div className="relative w-full">
         <Sideline />
-        <div className="relative w-[calc(100%-40px)] h-full bg-[#e3e3e3]">
+        <div className="relative w-full md:w-[calc(100%-40px)] h-full bg-[#e3e3e3]">
           <div className="max-w-[1600px] mx-auto min-h-screen p-4">
             {/* Main */}
             <div className="w-full grid gap-2 min-[1170px]:grid-cols-[1fr_350px] min-[1465px]:grid-cols-[200px_1fr_350px]">
@@ -107,6 +115,14 @@ export default async function HomePage() {
                   {products.map((product, i) => (
                     <ProductCard key={i} product={product} />
                   ))}
+                </div>
+                <div className="flex justify-center pb-10">
+                  <Link
+                    href="/browse"
+                    className="rounded-full bg-white px-6 py-2 text-sm font-semibold text-[#222] shadow-sm"
+                  >
+                    See more products
+                  </Link>
                 </div>
               </div>
             </div>

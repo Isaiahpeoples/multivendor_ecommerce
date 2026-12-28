@@ -8,7 +8,7 @@ import {
 } from "@/lib/types";
 import { FC, ReactNode, useEffect, useMemo, useState } from "react";
 import ProductSwiper from "./product-swiper";
-import ProductInfo from "./product-info/product-info";
+import ProductInfo, { ProductInfoExtras } from "./product-info/product-info";
 import { isProductValidToAdd, updateProductHistory } from "@/lib/utils";
 import { useCartStore } from "@/cart-store/useCartStore";
 import useFromStore from "@/hooks/useFromStore";
@@ -222,65 +222,66 @@ const ProductPageContainer: FC<Props> = ({
     };
   }, []);
 
-  console.log("stock", productToBeAddedToCart.stock);
-
   return (
     <div className="relative">
-      <div className="w-full xl:flex xl:gap-4">
-        <div className="w-full flex-1">
+      <div className="w-full lg:flex lg:gap-6 lg:items-start">
+        <div className="w-full lg:w-auto lg:shrink-0">
           <ProductSwiper
             images={variant.images}
             activeImage={activeImage || images[0]}
             setActiveImage={setActiveImage}
           />
         </div>
-        <div className="w-full mt-4 md:mt-0 flex flex-col gap-4 lg:flex-row ">
-          {/* Product main info */}
-          <ProductInfo
-            productData={productData}
-            variant={variant}
-            variantSlug={variantSlug}
-            sizeId={sizeId}
-            setSizeId={setSizeId}
-            handleChange={handleChange}
-            setActiveImage={setActiveImage}
-            setVariant={setVariant}
-            quantity={productToBeAddedToCart.quantity}
-          />
-          {/* Shipping details - buy actions buttons */}
-          <div
-            className={`w-full lg:w-[390px] ${
-              isFixed
-                ? `lg:fixed lg:top-2 transition-all duration-300 transform` // Removed hardcoded `left` value
-                : "relative"
-            } z-20`}
-            style={{
-              left: isFixed ? `${offsetLeft + 20}px` : "auto", // Dynamically adjust position
-              transform: isFixed ? "translateY(0)" : "translateY(-10px)", // Example of a slight vertical translation when it becomes sticky
-            }}
-          >
-            <ProductPageActions
-              freeShipping={productData.freeShipping}
-              shippingFeeMethod={productData.shippingFeeMethod}
-              store={productData.store}
-              userCountry={userCountry}
-              weight={variant.weight}
-              freeShippingForAllCountries={
-                productData.freeShippingForAllCountries
-              }
-              productToBeAddedToCart={productToBeAddedToCart}
-              isProductValid={isProductValid}
-              handleChange={handleChange}
-              maxQty={maxQty}
+        <div className="w-full mt-4 lg:mt-0 flex-1 min-w-0">
+          <div className="flex flex-col gap-4 lg:flex-row">
+            {/* Product main info */}
+            <ProductInfo
+              productData={productData}
+              variant={variant}
+              variantSlug={variantSlug}
               sizeId={sizeId}
-              sizes={sizes}
+              setSizeId={setSizeId}
+              handleChange={handleChange}
+              setActiveImage={setActiveImage}
+              setVariant={setVariant}
+              quantity={productToBeAddedToCart.quantity}
             />
+            {/* Shipping details - buy actions buttons */}
+            <div
+              className={`w-full lg:w-[310px] xl:w-[360px] lg:shrink-0 ${
+                isFixed
+                  ? `lg:fixed lg:top-2 transition-all duration-300 transform` // Removed hardcoded `left` value
+                  : "relative"
+              } z-20`}
+              style={{
+                left: isFixed ? `${offsetLeft + 20}px` : "auto", // Dynamically adjust position
+                transform: isFixed ? "translateY(0)" : "translateY(-10px)", // Example of a slight vertical translation when it becomes sticky
+              }}
+            >
+              <ProductPageActions
+                freeShipping={productData.freeShipping}
+                shippingFeeMethod={productData.shippingFeeMethod}
+                store={productData.store}
+                userCountry={userCountry}
+                weight={variant.weight}
+                freeShippingForAllCountries={
+                  productData.freeShippingForAllCountries
+                }
+                productToBeAddedToCart={productToBeAddedToCart}
+                isProductValid={isProductValid}
+                handleChange={handleChange}
+                maxQty={maxQty}
+                sizeId={sizeId}
+                sizes={sizes}
+              />
+            </div>
           </div>
+          <ProductInfoExtras keywords={variant.keywords} />
         </div>
       </div>
       <div
         id="children-container"
-        className="lg:w-[calc(100%-410px)] mt-6 pb-16"
+        className="w-full mt-6 pb-16"
       >
         {children}
       </div>

@@ -1,22 +1,15 @@
-// DB
 import StoreDetails from "@/components/dashboard/forms/store-details";
-import { db } from "@/lib/db";
-import { redirect } from "next/navigation";
+import { requireOwnedStore } from "@/lib/store-access";
 
 export default async function SellerStoreSettingsPage({
   params,
 }: {
   params: { storeUrl: string };
 }) {
-  const storeDetails = await db.store.findUnique({
-    where: {
-      url: params.storeUrl,
-    },
-  });
-  if (!storeDetails) redirect("/dashboard/seller/stores");
+  const { store } = await requireOwnedStore(params.storeUrl);
   return (
     <div>
-      <StoreDetails data={storeDetails} />
+      <StoreDetails data={store} />
     </div>
   );
 }

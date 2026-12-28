@@ -5,6 +5,12 @@ import Header from "@/components/store/layout/header/header";
 import { FiltersQueryType } from "@/lib/types";
 import { getProducts } from "@/queries/product";
 import { getFilteredSizes } from "@/queries/size";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Browse products",
+  description: "Search and filter products from independent GoShop sellers.",
+};
 
 export default async function BrowsePage({
   searchParams,

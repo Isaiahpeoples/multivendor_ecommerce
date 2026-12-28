@@ -24,10 +24,10 @@ export default function ProductSwiper({
   // Queries
 
   return (
-    <div className="relative xl:w-[25vw] swiper1700width">
-      <div className="relative w-full flex flex-col-reverse 2xl:flex-row gap-2">
+    <div className="relative w-full lg:w-[280px] xl:w-[360px] lg:max-w-[30vw]">
+      <div className="relative w-full flex flex-col-reverse lg:flex-row gap-2">
         {/* Thumbnails */}
-        <div className="flex flex-wrap 2xl:flex-col gap-3">
+        <div className="flex flex-wrap lg:flex-col gap-3">
           {images.map((img) => (
             <div
               key={img.url}
@@ -43,20 +43,20 @@ export default function ProductSwiper({
             >
               <Image
                 src={img.url}
-                alt={""}
+                alt="Product thumbnail"
                 width={80}
                 height={80}
-                className="object-cover rounded-md"
+                className="h-full w-full object-cover rounded-md"
               />
             </div>
           ))}
         </div>
         {/* Image view */}
-        <div className="relative rounded-lg overflow-hidden flex flex-grow ">
+        <div className="product-gallery-main relative rounded-lg overflow-hidden flex flex-grow bg-[#f7f7f7]">
           <ImageZoom
             src={activeImage ? activeImage.url : ""}
             zoom={200}
-            className="!w-full rounded-lg flex flex-grow h-fit"
+            className="!w-full rounded-lg"
           />
         </div>
       </div>

@@ -2,6 +2,11 @@ import CartContainer from "@/components/store/cart-page/container";
 import Header from "@/components/store/layout/header/header";
 import { Country } from "@/lib/types";
 import { cookies } from "next/headers";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cart",
+};
 
 export default function CartPage() {
   // Get cookies from the store

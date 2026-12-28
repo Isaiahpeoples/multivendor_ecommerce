@@ -10,7 +10,7 @@ import {
 } from "@/lib/types";
 
 // Clerk
-import { currentUser } from "@clerk/nextjs/server";
+import { clerkClient, currentUser } from "@clerk/nextjs/server";
 
 // Prisma models
 import { ShippingRate, Store } from "@prisma/client";
@@ -105,6 +105,9 @@ export const upsertStore = async (store: Partial<Store>) => {
 // Returns: An object containing default shipping details, including shipping service, fees, delivery times, and return policy.
 export const getStoreDefaultShippingDetails = async (storeUrl: string) => {
   try {
+    const user = await currentUser();
+    if (!user) throw new Error("Unauthenticated.");
+
     // Ensure the store URL is provided
     if (!storeUrl) throw new Error("Store URL is required.");
 
@@ -112,6 +115,7 @@ export const getStoreDefaultShippingDetails = async (storeUrl: string) => {
     const store = await db.store.findUnique({
       where: {
         url: storeUrl,
+        userId: user.id,
       },
       select: {
         defaultShippingService: true,
@@ -546,16 +550,29 @@ export const updateStoreStatus = async (
     },
   });
 
-  // Update the user role
+  // Update the user role in the database and Clerk so the seller dashboard unlocks
   if (store.status === "PENDING" && updatedStore.status === "ACTIVE") {
-    await db.user.update({
-      where: {
-        id: updatedStore.userId,
-      },
-      data: {
-        role: "SELLER",
-      },
+    const storeOwner = await db.user.findUnique({
+      where: { id: updatedStore.userId },
     });
+
+    if (storeOwner && storeOwner.role !== "ADMIN") {
+      await db.user.update({
+        where: {
+          id: updatedStore.userId,
+        },
+        data: {
+          role: "SELLER",
+        },
+      });
+
+      const client = await clerkClient();
+      await client.users.updateUserMetadata(updatedStore.userId, {
+        privateMetadata: {
+          role: "SELLER",
+        },
+      });
+    }
   }
 
   return updatedStore.status;
@@ -630,4 +647,28 @@ export const getStorePageDetails = async (storeUrl: string) => {
     throw new Error(`Store with URL "${storeUrl}" not found.`);
   }
   return { ...store, isUserFollowingStore };
+};
+
+export const getActiveStores = async () => {
+  return db.store.findMany({
+    where: { status: "ACTIVE" },
+    orderBy: [{ featured: "desc" }, { averageRating: "desc" }, { name: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      url: true,
+      logo: true,
+      cover: true,
+      averageRating: true,
+      numReviews: true,
+      featured: true,
+      _count: {
+        select: {
+          products: true,
+          followers: true,
+        },
+      },
+    },
+  });
 };

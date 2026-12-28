@@ -17,7 +17,6 @@ import ColorWheel from "@/components/shared/color-wheel";
 import ProductVariantSelector from "./variant-selector";
 import SizeSelector from "./size-selector";
 import ProductAssurancePolicy from "./assurance-policy";
-import ProductWatch from "./product-watch";
 
 interface Props {
   productData: ProductDataType;
@@ -60,7 +59,7 @@ const ProductInfo: FC<Props> = ({
   };
 
   return (
-    <div className="relative w-full xl:w-[540px]">
+    <div className="relative w-full lg:flex-1 lg:min-w-0">
       {/* Title */}
       <div>
         <h1 className="text-main-primary inline font-bold leading-5">
@@ -128,10 +127,6 @@ const ProductInfo: FC<Props> = ({
           </div>
         )}
       </div>
-      {/* Product live watchers count */}
-      <div>
-        <ProductWatch productId={productData.id} />
-      </div>
       <Separator className="mt-2" />
       {/* Color wheel - variant switcher */}
       <div className="mt-4 space-y-2">
@@ -166,12 +161,22 @@ const ProductInfo: FC<Props> = ({
           handleChange={handleChange}
         />
       </div>
-      {/* Product assurance */}
+    </div>
+  );
+};
+
+export function ProductInfoExtras({
+  keywords,
+}: {
+  keywords: string;
+}) {
+  return (
+    <div className="w-full">
       <Separator className="mt-2" />
       <ProductAssurancePolicy />
       <Separator className="mt-2" />
       <div className="mt-2 flex flex-wrap gap-2">
-        {variant.keywords.split(",").map((k) => (
+        {keywords.split(",").map((k) => (
           <span
             key={k}
             className="bg-gray-50 rounded-full px-3 py-1 text-sm text-main-secondary"
@@ -182,6 +187,6 @@ const ProductInfo: FC<Props> = ({
       </div>
     </div>
   );
-};
+}
 
 export default ProductInfo;

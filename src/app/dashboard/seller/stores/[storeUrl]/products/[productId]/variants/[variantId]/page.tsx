@@ -16,11 +16,7 @@ export default async function ProductVariantPage({
   const offerTags = await getAllOfferTags();
   const { productId, variantId, storeUrl } = params;
   const productDetails = await getProductVariant(productId, variantId);
-  if (!productDetails) return;
-  const newDetails = {
-    ...ProductDetails,
-    variantDescription: productDetails.variantDescription ?? undefined,
-  };
+  if (!productDetails) return null;
   const countries = await db.country.findMany({
     orderBy: {
       createdAt: "desc",
@@ -32,7 +28,7 @@ export default async function ProductVariantPage({
         categories={categories}
         offerTags={offerTags}
         storeUrl={storeUrl}
-        data={newDetails}
+        data={productDetails}
         countries={countries}
       />
     </div>

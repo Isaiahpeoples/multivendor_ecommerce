@@ -12,7 +12,39 @@ import StoreProducts from "@/components/store/product-page/store-products";
 import { Separator } from "@/components/ui/separator";
 import { Country } from "@/lib/types";
 import { retrieveProductDetailsOptimized } from "@/queries/product-optimized";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: { productSlug: string };
+  searchParams: { variant?: string };
+}): Promise<Metadata> {
+  try {
+    const data = await retrieveProductDetailsOptimized(params.productSlug);
+    const variant =
+      data.variants.find((item) => item.slug === searchParams.variant) ||
+      data.variants[0];
+    const title = variant
+      ? `${data.name} · ${variant.variantName}`
+      : data.name;
+    const image = variant?.images[0]?.url || variant?.variantImage;
+
+    return {
+      title,
+      description: data.description.slice(0, 160),
+      openGraph: {
+        title,
+        description: data.description.slice(0, 160),
+        images: image ? [{ url: image }] : [],
+      },
+    };
+  } catch {
+    return { title: "Product" };
+  }
+}
 
 export default async function ProductPage({
   params,

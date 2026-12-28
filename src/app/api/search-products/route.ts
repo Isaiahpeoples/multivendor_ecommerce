@@ -1,47 +1,68 @@
-import client from "@/lib/elasticsearch";
+import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
-
-// Define product type
-interface Product {
-  name: string;
-}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const q = searchParams.get("search");
+  const q = searchParams.get("search")?.trim();
 
-  if (!q || typeof q !== "string") {
+  if (!q) {
     return NextResponse.json(
-      {
-        message: "Invalid search query",
-      },
+      { message: "Invalid search query" },
       { status: 400 }
     );
   }
 
   try {
-    /*
-    // Query Elasticsearch with improved types
-    const response = await client.search<{ _source: Product }>({
-      index: "products",
-      body: {
-        query: {
-          match: {
-            // match is more efficient for typical searches
-            name: q,
+    const products = await db.product.findMany({
+      where: {
+        store: { status: "ACTIVE" },
+        OR: [
+          { name: { contains: q } },
+          { brand: { contains: q } },
+          { description: { contains: q } },
+          {
+            variants: {
+              some: {
+                OR: [
+                  { variantName: { contains: q } },
+                  { keywords: { contains: q } },
+                  { sku: { contains: q } },
+                ],
+              },
+            },
+          },
+        ],
+      },
+      take: 8,
+      include: {
+        variants: {
+          take: 3,
+          include: {
+            images: {
+              orderBy: { order: "asc" },
+              take: 1,
+            },
           },
         },
       },
     });
 
-    // Extract the results
-    const results = response.hits.hits.map((hit) => hit._source);
+    const results = products
+      .flatMap((product) =>
+        product.variants.map((variant) => ({
+          name: `${product.name} · ${variant.variantName}`,
+          link: `/product/${product.slug}?variant=${variant.slug}`,
+          image:
+            variant.images[0]?.url ||
+            variant.variantImage ||
+            "/assets/images/no_image.png",
+        }))
+      )
+      .slice(0, 8);
 
-    // Return results as a JSON response
     return NextResponse.json(results);
-     */
-  } catch (error: any) {
-    // Log the error and return a response
-    return NextResponse.json({ message: error.message }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Search failed";
+    return NextResponse.json({ message }, { status: 500 });
   }
 }

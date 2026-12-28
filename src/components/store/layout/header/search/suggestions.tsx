@@ -42,7 +42,7 @@ const SearchSuggestions: FC<Props> = ({ suggestions, query }) => {
             >
               <Image
                 src={sugg.image}
-                alt=""
+                alt={sugg.name}
                 width={100}
                 height={100}
                 className="w-16 h-16 rounded-md object-cover"

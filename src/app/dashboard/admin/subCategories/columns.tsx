@@ -64,13 +64,17 @@ export const columns: ColumnDef<SubCategoryWithCategoryType>[] = [
     cell: ({ row }) => {
       return (
         <div className="relative h-44 min-w-64 rounded-xl overflow-hidden">
-          <Image
-            src={row.original.image}
-            alt=""
-            width={1000}
-            height={1000}
-            className="w-40 h-40 rounded-full object-cover shadow-2xl"
-          />
+          {row.original.image ? (
+            <Image
+              src={row.original.image}
+              alt={row.original.name}
+              width={1000}
+              height={1000}
+              className="w-40 h-40 rounded-full object-cover shadow-2xl"
+            />
+          ) : (
+            <div className="w-40 h-40 rounded-full bg-muted" />
+          )}
         </div>
       );
     },

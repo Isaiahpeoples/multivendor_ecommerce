@@ -3,6 +3,11 @@
 import { db } from "@/lib/db";
 import { currentUser } from "@clerk/nextjs/server";
 
+const getPayPalApiBase = () =>
+  process.env.PAYPAL_MODE === "live"
+    ? "https://api-m.paypal.com"
+    : "https://api.sandbox.paypal.com";
+
 // Function: createPayPalPayment
 // Description: Creates a PayPal payment and return payment details.
 // Permission Level: User only
@@ -28,7 +33,7 @@ export const createPayPalPayment = async (orderId: string) => {
 
     // Here you can call the PayPal API to create a payment
     const response = await fetch(
-      "https://api.sandbox.paypal.com/v2/checkout/orders",
+      `${getPayPalApiBase()}/v2/checkout/orders`,
       {
         method: "POST",
         headers: {
@@ -77,7 +82,7 @@ export const capturePayPalPayment = async (
 
   // Capture the payment using PayPal API
   const captureResponse = await fetch(
-    `https://api.sandbox.paypal.com/v2/checkout/orders/${paymentId}/capture`,
+    `${getPayPalApiBase()}/v2/checkout/orders/${paymentId}/capture`,
     {
       method: "POST",
       headers: {

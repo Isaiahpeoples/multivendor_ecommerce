@@ -71,7 +71,7 @@ export default function DataTable<TData, TValue>({
   return (
     <>
       {/* Search input and action button */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center py-4 gap-2">
           <Search />
           <Input
@@ -115,7 +115,7 @@ export default function DataTable<TData, TValue>({
       </div>
 
       {/* Table */}
-      <div className=" border bg-background rounded-lg">
+      <div className="border bg-background rounded-lg overflow-x-auto">
         <Table className="">
           {/* Table header */}
           {!noHeader && (

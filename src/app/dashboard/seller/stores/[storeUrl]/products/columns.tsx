@@ -1,11 +1,8 @@
 "use client";
 
-// React, Next.js imports
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-
-// UI components
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,21 +22,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-// Hooks and utilities
 import { useToast } from "@/components/ui/use-toast";
 import { useModal } from "@/providers/modal-provider";
-
-// Lucide icons
 import { CopyPlus, FilePenLine, MoreHorizontal, Trash } from "lucide-react";
-
-// Queries
 import { deleteProduct } from "@/queries/product";
-
-// Tanstack React Table
 import { ColumnDef } from "@tanstack/react-table";
-
-// Types
 import { StoreProductType } from "@/lib/types";
 import Link from "next/link";
 
@@ -48,65 +35,42 @@ export const columns: ColumnDef<StoreProductType>[] = [
     accessorKey: "image",
     header: "",
     cell: ({ row }) => {
+      const variant = row.original.variants[0];
+      const image = variant?.images[0]?.url || variant?.variantImage;
+      return image ? (
+        <Image
+          src={image}
+          alt={row.original.name}
+          width={64}
+          height={64}
+          className="h-16 w-16 rounded-md object-cover"
+        />
+      ) : (
+        <div className="h-16 w-16 rounded-md bg-muted" />
+      );
+    },
+  },
+  {
+    accessorKey: "name",
+    header: "Product",
+    cell: ({ row }) => {
+      const variant = row.original.variants[0];
       return (
-        <div className="flex flex-col gap-y-3">
-          {/* Product name */}
-          <h1 className="font-bold truncate pb-3 border-b capitalize">
-            {row.original.name}
-          </h1>
-          {/* Product variants */}
-          <div className="relative flex flex-wrap gap-2">
-            {row.original.variants.map((variant) => (
-              <div key={variant.id} className="flex flex-col gap-y-2 group">
-                <div className="relative cursor-pointer p-2">
-                  <Image
-                    src={variant.images[0].url}
-                    alt={`${variant.variantName} image`}
-                    width={1000}
-                    height={1000}
-                    className="max-w-72 h-72 rounded-md object-cover shadow-sm"
-                  />
-                  <Link
-                    href={`/dashboard/seller/stores/${row.original.store.url}/products/${row.original.id}/variants/${variant.id}`}
-                  >
-                    <div className="w-[304px] h-full absolute top-0 left-0 bottom-0 right-0 z-0 rounded-sm bg-black/50 transition-all duration-150 hidden group-hover:block">
-                      <FilePenLine className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white" />
-                    </div>
-                  </Link>
-                  {/* Info */}
-                  <div className="flex mt-2 gap-2 p-1">
-                    {/* Colors */}
-                    <div className="w-7 flex flex-col gap-2 rounded-md">
-                      {variant.colors.map((color) => (
-                        <span
-                          key={color.name}
-                          className="w-5 h-5 rounded-full shadow-2xl"
-                          style={{ backgroundColor: color.name }}
-                        />
-                      ))}
-                    </div>
-                    <div>
-                      {/* Name of variant */}
-                      <h1 className="max-w-40 capitalize text-sm">
-                        {variant.variantName}
-                      </h1>
-                      {/* Sizes */}
-                      <div className="flex flex-wrap gap-2 max-w-72 mt-1">
-                        {variant.sizes.map((size) => (
-                          <span
-                            key={size.size}
-                            className="w-fit p-1 rounded-md text-[11px] font-medium border-2 bg-white/10"
-                          >
-                            {size.size} - ({size.quantity}) - {size.price}$
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="space-y-1">
+          <p className="font-semibold capitalize">{row.original.name}</p>
+          <p className="text-sm text-muted-foreground">
+            {row.original.variants.length} variant
+            {row.original.variants.length === 1 ? "" : "s"}
+          </p>
+          {variant ? (
+            <Link
+              href={`/dashboard/seller/stores/${row.original.store.url}/products/${row.original.id}/variants/${variant.id}`}
+              className="inline-flex items-center gap-1 text-sm underline"
+            >
+              <FilePenLine className="h-3.5 w-3.5" />
+              Edit
+            </Link>
+          ) : null}
         </div>
       );
     },
@@ -114,16 +78,12 @@ export const columns: ColumnDef<StoreProductType>[] = [
   {
     accessorKey: "category",
     header: "Category",
-    cell: ({ row }) => {
-      return <span>{row.original.category.name}</span>;
-    },
+    cell: ({ row }) => <span>{row.original.category.name}</span>,
   },
   {
     accessorKey: "subCategory",
     header: "SubCategory",
-    cell: ({ row }) => {
-      return <span>{row.original.subCategory.name}</span>;
-    },
+    cell: ({ row }) => <span>{row.original.subCategory.name}</span>,
   },
   {
     accessorKey: "offerTag",
@@ -136,48 +96,45 @@ export const columns: ColumnDef<StoreProductType>[] = [
   {
     accessorKey: "brand",
     header: "Brand",
+    cell: ({ row }) => <span>{row.original.brand}</span>,
+  },
+  {
+    accessorKey: "stock",
+    header: "Stock",
     cell: ({ row }) => {
-      return <span>{row.original.brand}</span>;
+      const quantity = row.original.variants.reduce(
+        (sum, variant) =>
+          sum +
+          variant.sizes.reduce((sizeSum, size) => sizeSum + size.quantity, 0),
+        0
+      );
+      return <span>{quantity}</span>;
     },
   },
-
   {
     accessorKey: "new-variant",
     header: "",
-    cell: ({ row }) => {
-      return (
-        <Link
-          href={`/dashboard/seller/stores/${row.original.store.url}/products/${row.original.id}/variants/new`}
-        >
-          <CopyPlus className="hover:text-blue-200" />
-        </Link>
-      );
-    },
+    cell: ({ row }) => (
+      <Link
+        href={`/dashboard/seller/stores/${row.original.store.url}/products/${row.original.id}/variants/new`}
+        aria-label={`Add variant to ${row.original.name}`}
+      >
+        <CopyPlus className="hover:text-blue-200" />
+      </Link>
+    ),
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      const rowData = row.original;
-
-      return <CellActions productId={rowData.id} />;
-    },
+    cell: ({ row }) => <CellActions productId={row.original.id} />,
   },
 ];
 
-// Define props interface for CellActions component
-interface CellActionsProps {
-  productId: string;
-}
-
-// CellActions component definition
-const CellActions: React.FC<CellActionsProps> = ({ productId }) => {
-  // Hooks
+const CellActions = ({ productId }: { productId: string }) => {
   const { setClose } = useModal();
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
-  // Return null if rowData or rowData.id don't exist
   if (!productId) return null;
 
   return (
@@ -192,7 +149,7 @@ const CellActions: React.FC<CellActionsProps> = ({ productId }) => {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <AlertDialogTrigger asChild>
-            <DropdownMenuItem className="flex gap-2" onClick={() => {}}>
+            <DropdownMenuItem className="flex gap-2">
               <Trash size={15} /> Delete product
             </DropdownMenuItem>
           </AlertDialogTrigger>
@@ -205,7 +162,7 @@ const CellActions: React.FC<CellActionsProps> = ({ productId }) => {
           </AlertDialogTitle>
           <AlertDialogDescription className="text-left">
             This action cannot be undone. This will permanently delete the
-            product and variants that exist inside product.
+            product and remove the data from the servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex items-center">

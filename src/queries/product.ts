@@ -74,14 +74,16 @@ export const upsertProduct = async (
     });
 
     if (existingProduct) {
+      if (existingProduct.storeId !== store.id) {
+        throw new Error("Store not found.");
+      }
       if (existingVariant) {
-        // Update existing variant and product
+        await handleProductUpdate(product);
       } else {
-        // Create new variant
         await handleCreateVariant(product);
+        await handleProductUpdate(product, { skipVariant: true });
       }
     } else {
-      // Create new product and variant
       await handleProductCreate(product, store.id);
     }
   } catch (error) {
@@ -254,6 +256,167 @@ const handleCreateVariant = async (product: ProductWithVariantType) => {
   return new_variant;
 };
 
+const handleProductUpdate = async (
+  product: ProductWithVariantType,
+  options?: { skipVariant?: boolean }
+) => {
+  await db.product.update({
+    where: { id: product.productId },
+    data: {
+      name: product.name,
+      description: product.description,
+      brand: product.brand,
+      category: { connect: { id: product.categoryId } },
+      subCategory: { connect: { id: product.subCategoryId } },
+      offerTag: product.offerTagId
+        ? { connect: { id: product.offerTagId } }
+        : { disconnect: true },
+      shippingFeeMethod: product.shippingFeeMethod,
+      freeShippingForAllCountries: product.freeShippingForAllCountries,
+      specs: {
+        deleteMany: {},
+        create: product.product_specs
+          .filter((spec) => spec.name && spec.value)
+          .map((spec) => ({
+            name: spec.name,
+            value: spec.value,
+          })),
+      },
+      questions: {
+        deleteMany: {},
+        create: product.questions
+          .filter((q) => q.question && q.answer)
+          .map((q) => ({
+            question: q.question,
+            answer: q.answer,
+          })),
+      },
+    },
+  });
+
+  const existingFreeShipping = await db.freeShipping.findUnique({
+    where: { productId: product.productId },
+  });
+
+  if (product.freeShippingForAllCountries) {
+    if (existingFreeShipping) {
+      await db.freeShipping.delete({
+        where: { id: existingFreeShipping.id },
+      });
+    }
+  } else if (
+    product.freeShippingCountriesIds &&
+    product.freeShippingCountriesIds.length > 0
+  ) {
+    if (existingFreeShipping) {
+      await db.freeShippingCountry.deleteMany({
+        where: { freeShippingId: existingFreeShipping.id },
+      });
+      await db.freeShippingCountry.createMany({
+        data: product.freeShippingCountriesIds.map((country) => ({
+          freeShippingId: existingFreeShipping.id,
+          countryId: country.value,
+        })),
+      });
+    } else {
+      await db.freeShipping.create({
+        data: {
+          productId: product.productId,
+          eligibaleCountries: {
+            create: product.freeShippingCountriesIds.map((country) => ({
+              country: { connect: { id: country.value } },
+            })),
+          },
+        },
+      });
+    }
+  } else if (existingFreeShipping) {
+    await db.freeShipping.delete({
+      where: { id: existingFreeShipping.id },
+    });
+  }
+
+  if (options?.skipVariant) return;
+
+  await db.productVariant.update({
+    where: { id: product.variantId },
+    data: {
+      variantName: product.variantName,
+      variantDescription: product.variantDescription,
+      variantImage: product.variantImage,
+      sku: product.sku,
+      weight: product.weight,
+      keywords: product.keywords.join(","),
+      isSale: product.isSale,
+      saleEndDate: product.isSale ? product.saleEndDate : "",
+      images: {
+        deleteMany: {},
+        create: product.images.map((img, index) => ({
+          url: img.url,
+          order: index + 1,
+        })),
+      },
+      colors: {
+        deleteMany: {},
+        create: product.colors.map((color) => ({
+          name: color.color,
+        })),
+      },
+      specs: {
+        deleteMany: {},
+        create: product.variant_specs
+          .filter((spec) => spec.name && spec.value)
+          .map((spec) => ({
+            name: spec.name,
+            value: spec.value,
+          })),
+      },
+    },
+  });
+
+  const existingSizes = await db.size.findMany({
+    where: { productVariantId: product.variantId },
+  });
+  const incomingSizeNames = new Set(product.sizes.map((size) => size.size));
+  const sizesToDelete = existingSizes.filter(
+    (size) => !incomingSizeNames.has(size.size)
+  );
+
+  if (sizesToDelete.length > 0) {
+    await db.wishlist.updateMany({
+      where: { sizeId: { in: sizesToDelete.map((size) => size.id) } },
+      data: { sizeId: null },
+    });
+    await db.size.deleteMany({
+      where: { id: { in: sizesToDelete.map((size) => size.id) } },
+    });
+  }
+
+  for (const size of product.sizes) {
+    const existingSize = existingSizes.find((item) => item.size === size.size);
+    if (existingSize) {
+      await db.size.update({
+        where: { id: existingSize.id },
+        data: {
+          price: size.price,
+          quantity: size.quantity,
+          discount: size.discount,
+        },
+      });
+    } else {
+      await db.size.create({
+        data: {
+          size: size.size,
+          price: size.price,
+          quantity: size.quantity,
+          discount: size.discount,
+          productVariantId: product.variantId,
+        },
+      });
+    }
+  }
+};
+
 // Function: getProductVariant
 // Description: Retrieves details of a specific product variant from the database.
 // Access Level: Public
@@ -265,6 +428,9 @@ export const getProductVariant = async (
   productId: string,
   variantId: string
 ) => {
+  const user = await currentUser();
+  if (!user) throw new Error("Unauthenticated.");
+
   // Retrieve product variant details from the database
   const product = await db.product.findUnique({
     where: {
@@ -273,46 +439,92 @@ export const getProductVariant = async (
     include: {
       category: true,
       subCategory: true,
+      specs: true,
+      questions: true,
+      freeShipping: {
+        include: {
+          eligibaleCountries: {
+            include: {
+              country: true,
+            },
+          },
+        },
+      },
       variants: {
         where: {
           id: variantId,
         },
         include: {
-          images: true,
-          colors: {
-            select: {
-              name: true,
-            },
-          },
-          sizes: {
-            select: {
-              size: true,
-              quantity: true,
-              price: true,
-              discount: true,
-            },
-          },
+          images: { orderBy: { order: "asc" } },
+          colors: true,
+          sizes: true,
+          specs: true,
+        },
+      },
+      store: {
+        select: {
+          userId: true,
         },
       },
     },
   });
-  if (!product) return;
+  if (!product || product.variants.length === 0) return;
+  if (product.store.userId !== user.id) {
+    throw new Error("You don't have permission to access this product.");
+  }
+  const variant = product.variants[0];
   return {
-    productId: product?.id,
-    variantId: product?.variants[0].id,
+    productId: product.id,
+    variantId: variant.id,
     name: product.name,
-    description: product?.description,
-    variantName: product.variants[0].variantName,
-    variantDescription: product.variants[0].variantDescription,
-    images: product.variants[0].images,
+    description: product.description,
+    variantName: variant.variantName,
+    variantDescription: variant.variantDescription ?? "",
+    images: variant.images,
+    variantImage: variant.variantImage,
     categoryId: product.categoryId,
     subCategoryId: product.subCategoryId,
-    isSale: product.variants[0].isSale,
+    offerTagId: product.offerTagId || "",
+    isSale: variant.isSale,
+    saleEndDate: variant.saleEndDate || undefined,
     brand: product.brand,
-    sku: product.variants[0].sku,
-    colors: product.variants[0].colors,
-    sizes: product.variants[0].sizes,
-    keywords: product.variants[0].keywords.split(","),
+    sku: variant.sku,
+    weight: variant.weight,
+    colors: variant.colors.map((color) => ({
+      id: color.id,
+      color: color.name,
+    })),
+    sizes: variant.sizes.map((size) => ({
+      id: size.id,
+      size: size.size,
+      quantity: size.quantity,
+      price: size.price,
+      discount: size.discount,
+    })),
+    product_specs: product.specs.map((spec) => ({
+      id: spec.id,
+      name: spec.name,
+      value: spec.value,
+    })),
+    variant_specs: variant.specs.map((spec) => ({
+      id: spec.id,
+      name: spec.name,
+      value: spec.value,
+    })),
+    keywords: variant.keywords.split(",").filter(Boolean),
+    questions: product.questions.map((question) => ({
+      id: question.id,
+      question: question.question,
+      answer: question.answer,
+    })),
+    shippingFeeMethod: product.shippingFeeMethod,
+    freeShippingForAllCountries: product.freeShippingForAllCountries,
+    freeShippingCountriesIds:
+      product.freeShipping?.eligibaleCountries.map((item) => ({
+        id: item.country.id,
+        label: item.country.name,
+        value: item.country.id,
+      })) || [],
   };
 };
 
@@ -323,6 +535,9 @@ export const getProductVariant = async (
 //   - productId: The ID of the product to be retrieved.
 // Returns: An object containing the main information of the product or null if the product is not found.
 export const getProductMainInfo = async (productId: string) => {
+  const user = await currentUser();
+  if (!user) throw new Error("Unauthenticated.");
+
   // Retrieve the product from the database
   const product = await db.product.findUnique({
     where: {
@@ -331,9 +546,17 @@ export const getProductMainInfo = async (productId: string) => {
     include: {
       questions: true,
       specs: true,
+      store: {
+        select: {
+          userId: true,
+        },
+      },
     },
   });
   if (!product) return null;
+  if (product.store.userId !== user.id) {
+    throw new Error("You don't have permission to access this product.");
+  }
 
   // Return the main information of the product
   return {
@@ -364,9 +587,15 @@ export const getProductMainInfo = async (productId: string) => {
 //   - storeUrl: The URL of the store whose products are to be retrieved.
 // Returns: Array of products from the specified store, including category, subcategory, and variant details.
 export const getAllStoreProducts = async (storeUrl: string) => {
+  const user = await currentUser();
+  if (!user) throw new Error("Unauthenticated.");
+
   // Retrieve store details from the database using the store URL
   const store = await db.store.findUnique({ where: { url: storeUrl } });
   if (!store) throw new Error("Please provide a valid store URL.");
+  if (store.userId !== user.id) {
+    throw new Error("You don't have permission to access this store.");
+  }
 
   // Retrieve all products associated with the store
   const products = await db.product.findMany({
@@ -666,7 +895,7 @@ export const getProducts = async (
     // Extract variant images for the product
     const variantImages: VariantImageType[] = filteredVariants.map(
       (variant) => ({
-        url: `/product/${product.slug}/${variant.slug}`,
+        url: `/product/${product.slug}?variant=${variant.slug}`,
         image: variant.variantImage
           ? variant.variantImage
           : variant.images[0].url,
@@ -828,7 +1057,7 @@ export const retrieveProductDetails = async (
       variantName: variant.variantName,
       variantSlug: variant.slug,
       variantImage: variant.variantImage,
-      variantUrl: `/product/${productSlug}/${variant.slug}`,
+      variantUrl: `/product/${productSlug}?variant=${variant.slug}`,
       images: variant.images,
       sizes: variant.sizes,
       colors: variant.colors,

@@ -347,12 +347,14 @@ const ProductDetails: FC<ProductDetailsProps> = ({
           <CardTitle>
             {isNewVariantPage
               ? `Add a new variant to ${data.name}`
+              : data?.productId && data.variantId
+              ? `Edit ${data.name}`
               : "Create a new product"}
           </CardTitle>
           <CardDescription>
             {data?.productId && data.variantId
               ? `Update ${data?.name} product information.`
-              : " Lets create a product. You can edit product later from the product page."}
+              : "Create a product. You can edit it later from the product page."}
           </CardDescription>
         </CardHeader>
         <CardContent>

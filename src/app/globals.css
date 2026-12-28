@@ -492,6 +492,23 @@
     grid-template-areas: "cards products payment";
   }
 }
+.product-gallery-main figure,
+.product-gallery-main img {
+  max-height: min(62vh, 520px) !important;
+  width: auto !important;
+  max-width: 100% !important;
+  object-fit: contain;
+  margin-inline: auto;
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  .product-gallery-main figure,
+  .product-gallery-main img {
+    max-height: min(48vh, 420px) !important;
+  }
+}
+
 @media (min-width: 1700px) {
   .swiper1700width {
     width: 35vw !important;

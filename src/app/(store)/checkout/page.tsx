@@ -6,6 +6,11 @@ import { getUserShippingAddresses } from "@/queries/user";
 import { currentUser } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Checkout",
+};
 
 export default async function CheckoutPage() {
   const user = await currentUser();

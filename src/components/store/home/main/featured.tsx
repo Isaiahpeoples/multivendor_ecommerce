@@ -10,7 +10,7 @@ export default function Featured({ products }: { products: SimpleProduct[] }) {
   const is1700px = useMediaQuery({ query: "(min-width: 1700px)" });
 
   // State to store the current width of the screen
-  const [screenWidth, setScreenWidth] = useState<number>(window.innerWidth);
+  const [screenWidth, setScreenWidth] = useState<number>(1170);
 
   useEffect(() => {
     // Function to handle resize event and update screen width
@@ -18,6 +18,7 @@ export default function Featured({ products }: { products: SimpleProduct[] }) {
       setScreenWidth(window.innerWidth);
     };
 
+    handleResize();
     // Add the resize event listener when the component mounts
     window.addEventListener("resize", handleResize);
 

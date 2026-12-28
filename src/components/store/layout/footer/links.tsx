@@ -4,28 +4,29 @@ import Link from "next/link";
 export default function Links({ subs }: { subs: SubCategory[] }) {
   return (
     <div className="grid md:grid-cols-3 gap-4 mt-5 text-sm">
-      {/* SubCategories */}
-      <div className="spcae-y-4">
+      <div className="space-y-4">
         <h1 className="text-lg font-bold">Find it Fast</h1>
         <ul className="flex flex-col gap-y-1">
           {subs.map((sub) => (
-            <Link key={sub.id} href={`/browse?subCategory=${sub.url}`}>
-              <li>
-                <span>{sub.name}</span>
-              </li>
-            </Link>
+            <li key={sub.id}>
+              <Link
+                href={`/browse?subCategory=${sub.url}`}
+                className="hover:underline"
+              >
+                {sub.name}
+              </Link>
+            </li>
           ))}
         </ul>
       </div>
-      {/* Profile links */}
       <div className="space-y-4 md:mt-10">
         <ul className="flex flex-col gap-y-1">
           {footer_links.slice(0, 6).map((link) => (
-            <Link href={link.link} key={link.link}>
-              <li>
-                <span>{link.title}</span>
-              </li>
-            </Link>
+            <li key={link.title}>
+              <Link href={link.link} className="hover:underline">
+                {link.title}
+              </Link>
+            </li>
           ))}
         </ul>
       </div>
@@ -33,18 +34,18 @@ export default function Links({ subs }: { subs: SubCategory[] }) {
         <h1 className="text-lg font-bold">Customer care</h1>
         <ul className="flex flex-col gap-y-1">
           {footer_links.slice(6).map((link) => (
-            <Link href={link.link} key={link.link}>
-              <li>
-                <span>{link.title}</span>
-              </li>
-            </Link>
+            <li key={link.title}>
+              <Link href={link.link} className="hover:underline">
+                {link.title}
+              </Link>
+            </li>
           ))}
         </ul>
       </div>
-      {/* Customer care */}
     </div>
   );
 }
+
 const footer_links = [
   {
     title: "About",
@@ -59,8 +60,8 @@ const footer_links = [
     link: "/profile/wishlist",
   },
   {
-    title: "Compare",
-    link: "/compare",
+    title: "Browse",
+    link: "/browse",
   },
   {
     title: "FAQ",
@@ -68,7 +69,7 @@ const footer_links = [
   },
   {
     title: "Store Directory",
-    link: "/profile",
+    link: "/stores",
   },
   {
     title: "My Account",
@@ -76,22 +77,22 @@ const footer_links = [
   },
   {
     title: "Track your Order",
-    link: "/track-order",
+    link: "/profile/orders",
   },
   {
     title: "Customer Service",
-    link: "/customer-service",
+    link: "/contact",
   },
   {
     title: "Returns/Exchange",
-    link: "/returns-exchange",
+    link: "/returns",
   },
   {
     title: "FAQs",
-    link: "/faqs",
+    link: "/faq",
   },
   {
     title: "Product Support",
-    link: "/product-support",
+    link: "/faq",
   },
 ];

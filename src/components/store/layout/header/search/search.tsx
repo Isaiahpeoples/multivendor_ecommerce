@@ -2,7 +2,7 @@
 import { SearchResult } from "@/lib/types";
 import { Search as SearchIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import SearchSuggestions from "./suggestions";
 export default function Search() {
   const searchParams = useSearchParams();
@@ -16,14 +16,14 @@ export default function Search() {
     search_query_url || ""
   );
   const [suggestions, setSuggestions] = useState<SearchResult[]>([]);
+  const searchRequestId = useRef(0);
 
-  const handleSubmit = (e: any) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSuggestions([]);
     if (pathname !== "/browse") {
-      // We are not in browse page
-      push(`/browse?search=${searchQuery}`);
+      push(`/browse?search=${encodeURIComponent(searchQuery)}`);
     } else {
-      // We are in browse page
       if (!searchQuery) {
         params.delete("search");
       } else {
@@ -39,13 +39,23 @@ export default function Search() {
 
     if (pathname === "/browse") return;
 
-    if (value.length >= 2) {
+    if (value.trim().length >= 2) {
+      const requestId = ++searchRequestId.current;
       try {
-        const res = await fetch(`/api/search-products?search=${value}`);
+        const res = await fetch(
+          `/api/search-products?search=${encodeURIComponent(value.trim())}`
+        );
         const data = await res.json();
-        setSuggestions(data);
-      } catch (error) {}
+        if (requestId === searchRequestId.current) {
+          setSuggestions(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        if (requestId === searchRequestId.current) {
+          setSuggestions([]);
+        }
+      }
     } else {
+      searchRequestId.current += 1;
       setSuggestions([]);
     }
   };
@@ -57,7 +67,9 @@ export default function Search() {
         className="h-10 rounded-3xl bg-white relative border-none flex"
       >
         <input
-          type="text"
+          type="search"
+          name="search"
+          aria-label="Search products"
           placeholder="Search..."
           className="bg-white text-black flex-1 border-none pl-2.5 m-2.5 outline-none"
           value={searchQuery}
@@ -68,6 +80,7 @@ export default function Search() {
         )}
         <button
           type="submit"
+          aria-label="Search"
           className="border-[1px] rounded-[20px] w-[56px] h-8 mt-1 mr-1 mb-0 ml-0 bg-gradient-to-r from-slate-500 to bg-slate-600 grid place-items-center cursor-pointer"
         >
           <SearchIcon />

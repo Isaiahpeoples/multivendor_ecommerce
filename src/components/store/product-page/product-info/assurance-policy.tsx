@@ -6,8 +6,8 @@ export default function ProductAssurancePolicy() {
     <div className="mt-4">
       <h3 className="text-main-primary">GoShop assurance</h3>
       <Link
-        href=""
-        className="text-main-primary flex items-center mt-3 text-sm"
+        href="/faq"
+        className="text-main-primary flex items-center mt-3 text-sm hover:underline"
       >
         <ShieldCheck className="w-5" />
         <div className="flex-1 px-1">
@@ -18,8 +18,8 @@ export default function ProductAssurancePolicy() {
         </div>
       </Link>
       <Link
-        href=""
-        className="text-main-primary flex items-center mt-3 text-sm"
+        href="/privacy"
+        className="text-main-primary flex items-center mt-3 text-sm hover:underline"
       >
         <Lock className="w-5" />
         <div className="flex-1  px-1">
@@ -33,8 +33,8 @@ export default function ProductAssurancePolicy() {
         </div>
       </Link>
       <Link
-        href=""
-        className="text-main-primary flex items-center mt-3 text-sm"
+        href="/returns"
+        className="text-main-primary flex items-center mt-3 text-sm hover:underline"
       >
         <ShieldAlert className="w-5" />
         <div className="flex-1 px-1">

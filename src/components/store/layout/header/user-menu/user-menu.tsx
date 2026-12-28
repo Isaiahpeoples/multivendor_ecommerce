@@ -141,34 +141,34 @@ const extraLinks = [
   },
   {
     title: "Settings",
-    link: "/",
+    link: "/profile",
   },
   {
     title: "Become a Seller",
-    link: "/become-seller",
+    link: "/seller/apply",
   },
   {
     title: "Help Center",
-    link: "",
+    link: "/faq",
   },
   {
     title: "Return & Refund Policy",
-    link: "/",
+    link: "/returns",
   },
   {
     title: "Legal & Privacy",
-    link: "",
+    link: "/privacy",
   },
   {
     title: "Discounts & Offers",
-    link: "",
+    link: "/browse?offer=super-deals",
   },
   {
     title: "Order Dispute Resolution",
-    link: "",
+    link: "/faq",
   },
   {
     title: "Report a Problem",
-    link: "",
+    link: "/contact",
   },
 ];

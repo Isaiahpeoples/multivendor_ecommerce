@@ -52,7 +52,7 @@ Shoppers can browse independent stores such as **Global Goods Marketplace** and 
 
 ## 📸 Project Screenshot
 
-![GoShop Preview](https://online-project-images.s3.us-east-2.amazonaws.com/goshop/Go+Shop-1.png)
+![GoShop Preview](https://online-project-images.s3.us-east-2.amazonaws.com/goshop/goshop.png)
 
 *A powerful and scalable storefront supporting buyers, sellers, and admin dashboards.*
 
